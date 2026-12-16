@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Occult</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #09080c;
+      --bg-card: #121018;
+      --bg-input: #191622;
+      --border: rgba(216, 180, 226, 0.22);
+      --accent: #d8a7ca;
+      --glow: rgba(216, 167, 202, 0.25);
+      --text: #f2eef5;
+      --muted: #9e95a8;
+      --f-display: 'Cinzel Decorative', serif;
+      --f-script: 'Pinyon Script', cursive;
+      --f-body: 'Plus Jakarta Sans', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: var(--f-body);
+      line-height: 1.65;
+      min-height: 100vh;
+      background-image: radial-gradient(circle at 50% 0%, #1d1426 0%, #09080c 70%);
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 5%; border-bottom: 1px solid var(--border);
+      background: rgba(9, 8, 12, 0.92); position: sticky; top: 0; z-index: 50; flex-wrap: wrap; gap: 0.7rem;
+    }
+    .brand { font-family: var(--f-display); font-size: 1.25rem; letter-spacing: 2px; color: var(--accent); cursor: pointer; }
+    .controls { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    select, button, input, textarea {
+      background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.5rem 0.85rem; font-family: var(--f-body); font-size: 0.84rem; outline: none;
+    }
+    select, button { border-radius: 999px; cursor: pointer; }
+    button:hover, select:hover { border-color: var(--accent); box-shadow: 0 0 12px var(--glow); }
+    .btn-accent { background: var(--accent); color: #09080c; border: none; font-weight: 600; padding: 0.65rem 1.3rem; }
+    .nav-bar { display: flex; justify-content: center; gap: 0.5rem; padding: 0.8rem 5%; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .nav-pill { background: transparent; color: var(--muted); border: 1px solid transparent; padding: 0.4rem 0.95rem; }
+    .nav-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(216, 167, 202, 0.08); }
+    .view { display: none; }
+    .view.active { display: block; }
+    .hero { text-align: center; padding: 3.2rem 5% 2rem; max-width: 760px; margin: 0 auto; }
+    .hero-script { font-family: var(--f-script); font-size: 2.3rem; color: var(--accent); display: block; margin-bottom: -0.4rem; }
+    .hero h1 { font-family: var(--f-display); font-size: clamp(2rem, 5vw, 3rem); font-weight: 400; letter-spacing: 3px; margin-bottom: 0.8rem; }
+    .hero p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 1.5rem 5% 4rem; }
+    .sec-title { font-family: var(--f-display); font-size: 1.1rem; letter-spacing: 2px; color: var(--accent); margin-bottom: 1.3rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.3rem; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 1.5rem; }
+    .badge { display: inline-block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.3px; padding: 0.22rem 0.6rem; border-radius: 999px; margin-bottom: 0.7rem; border: 1px solid var(--accent); color: var(--accent); }
+    .card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: 0.5rem; }
+    .card p { color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem; }
+    .locked { background: rgba(9, 8, 12, 0.85); border-radius: 12px; padding: 0.85rem; text-align: center; border: 1px dashed var(--border); font-size: 0.82rem; color: var(--accent); }
+    .interact { display: flex; gap: 1rem; font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 0.75rem; }
+    .box { max-width: 540px; margin: 0 auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 1.8rem; }
+    .field { margin-bottom: 0.95rem; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; }
+    .field input, .field textarea, .field select { width: 100%; border-radius: 12px; }
+    .chat-msgs { height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.8rem; padding: 1rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 0.8rem 0; }
+    .msg { max-width: 82%; padding: 0.8rem 1rem; border-radius: 15px; font-size: 0.88rem; }
+    .msg.ai { background: var(--bg-input); border: 1px solid var(--border); align-self: flex-start; }
+    .msg.me { background: var(--accent); color: #09080c; align-self: flex-end; font-weight: 500; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="go('home', document.getElementById('nHome'))">CYBER OCCULT</div>
+    <div class="controls">
+      <select id="roleSim" onchange="syncRole()">
+        <option value="visitor">Vista: Visitante</option>
+        <option value="academic">Vista: Academic Member</option>
+        <option value="close">Vista: Close Cyber Member</option>
+        <option value="founder">Vista: Fundadora (Studio)</option>
+      </select>
+      <select id="langSel" onchange="syncLang()">
+        <option value="es">ES · Español</option>
+        <option value="pt">PT · Português</option>
+        <option value="en">EN · English</option>
+      </select>
+    </div>
+  </header>
+  <nav class="nav-bar">
+    <button class="nav-pill active" id="nHome" onclick="go('home', this)">Archivo & Feed</button>
+    <button class="nav-pill" id="nAi" onclick="go('ai', this)">✦ Maritza AI</button>
+    <button class="nav-pill" id="nJoin" onclick="go('join', this)">Solicitar Acceso / Perfil</button>
+    <button class="nav-pill hidden" id="nStudio" onclick="go('studio', this)">Founder Studio</button>
+  </nav>
+  <section class="view active" id="v-home">
+    <div class="hero">
+      <span class="hero-script" id="tScript">Archivo Digital & Círculo Íntimo</span>
+      <h1>CYBER OCCULT</h1>
+      <p id="tDesc">Neurociencia, espiritualidad, tarot, psicología, arte, estética alternativa y estudios ocultos curados por su fundadora.</p>
+      <button class="btn-accent" id="tCta" onclick="go('join', document.getElementById('nJoin'))">Solicitar Acceso al Círculo</button>
+    </div>
+    <div class="container">
+      <h2 class="sec-title" id="tFeed">Publicaciones & Estudios</h2>
+      <div class="grid" id="feedGrid">
+        <article class="card">
+          <span class="badge">Academic Member</span>
+          <h3>Neurociencia de la Manifestación & Simbolismo</h3>
+          <p>Ensayo escrito + audio analizando cómo el cerebro procesa arquetipos y atención focalizada.</p>
+          <div class="slot" data-tier="academic"></div>
+        </article>
+        <article class="card">
+          <span class="badge">Close Cyber Member</span>
+          <h3>Lectura de Tarot & Ocultismo Aplicado</h3>
+          <p>Video privado, tirada comentada carta por carta y notas esotéricas del círculo íntimo.</p>
+          <div class="slot" data-tier="close"></div>
+        </article>
+        <article class="card">
+          <span class="badge">Perfil de la Fundadora</span>
+          <h3>Bitácora de Kell Santez · Estética & Psicología</h3>
+          <p>Reflexiones profundas sobre arte oscuro, psicología analítica y lecturas recomendadas.</p>
+          <div class="slot" data-tier="academic"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-ai">
+    <div class="container">
+      <div class="box" id="aiLock" style="text-align:center;">
+        <span class="badge">Exclusivo Miembros</span>
+        <h2 style="font-family:var(--f-display); margin-bottom:0.5rem;">Maritza AI</h2>
+        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1.1rem;">Asistente especializada en Tarot, Neurociencia, Psicología, Ocultismo y Arte para Academic y Close Cyber Members.</p>
+        <button class="btn-accent" onclick="go('join', document.getElementById('nJoin'))">Solicitar Membresía</button>
+      </div>
+      <div class="box hidden" id="aiChat" style="max-width:720px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-family:var(--f-display); color:var(--accent);">✦ MARITZA AI</strong>
+          <span class="badge" style="margin:0;">Online</span>
+        </div>
+        <div class="chat-msgs" id="chatBox">
+          <div class="msg ai" id="aiHi">Hola, soy Maritza. Estoy aquí para acompañarte en tus estudios sobre tarot, neurociencia, psicología, manifestación, arte o esoterismo. ¿Qué deseas explorar hoy?</div>
+        </div>
+        <form style="display:flex; gap:0.5rem;" onsubmit="askMaritza(event)">
+          <input type="text" id="aiInput" style="flex:1; border-radius:999px;" placeholder="Pregúntale a Maritza..." required />
+          <button type="submit" class="btn-accent">Enviar</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-join">
+    <div class="container">
+      <div class="box" id="reqBox">
+        <span class="badge">Membresías</span>
+        <h2 style="font-family:var(--f-display); margin-bottom:0.5rem;">Solicitar Acceso</h2>
+        <p style="color:var(--muted); font-size:0.86rem; margin-bottom:1rem;">Tras la aprobación de la fundadora, podrás crear tu perfil (@usuario, bio y foto) para comentar e interactuar con Maritza.</p>
+        <form onsubmit="sendReq(event)">
+          <div class="field"><label>Plan deseado</label>
+            <select><option>Academic Member</option><option>Close Cyber Member</option></select>
+          </div>
+          <div class="field"><label>Correo electrónico</label><input type="email" required placeholder="tu@correo.com" /></div>
+          <div class="field"><label>Instagram (@usuario)</label><input type="text" placeholder="@tuusuario" /></div>
+          <div class="field"><label>Temas de interés</label><textarea required placeholder="Tarot, neurociencia, psicología, estética..."></textarea></div>
+          <button type="submit" class="btn-accent" style="width:100%;">Enviar Solicitud</button>
+        </form>
+      </div>
+      <div class="box hidden" id="profBox">
+        <span class="badge">✧ Aprobado</span>
+        <h2 style="font-family:var(--f-display); margin-bottom:0.5rem;">Crea tu Perfil</h2>
+        <form onsubmit="saveProf(event)">
+          <div class="field"><label>Nombre de usuario (@username)</label><input type="text" required placeholder="@selene.noir" /></div>
+          <div class="field"><label>Bio breve</label><textarea placeholder="Buscadora de símbolos y arte..."></textarea></div>
+          <button type="submit" class="btn-accent" style="width:100%;">Guardar Perfil</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-studio">
+    <div class="container">
+      <div class="grid">
+        <div class="card">
+          <span class="badge">Founder Studio</span>
+          <h3>Editar Fuentes y Colores</h3>
+          <div class="field"><label>Tipografía de Títulos</label>
+            <select onchange="document.documentElement.style.setProperty('--f-display', this.value)">
+              <option value="'Cinzel Decorative', serif">Cinzel Decorative (Mística)</option>
+              <option value="'Pinyon Script', cursive">Pinyon Script (Cursiva Estilosa)</option>
+              <option value="'Cormorant Garamond', serif">Cormorant Garamond (Editorial)</option>
+            </select>
+          </div>
+          <div class="field"><label>Tipografía de Lectura</label>
+            <select onchange="document.documentElement.style.setProperty('--f-body', this.value)">
+              <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans (Limpia)</option>
+              <option value="'Cormorant Garamond', serif">Cormorant Garamond (Literaria)</option>
+            </select>
+          </div>
+          <div class="field"><label>Color de Acento</label>
+            <select onchange="document.documentElement.style.setProperty('--accent', this.value)">
+              <option value="#d8a7ca">Rosa Etéreo</option>
+              <option value="#c9a96e">Oro Antiguo</option>
+              <option value="#a8b5e0">Plata Lunar</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <span class="badge">Publicar</span>
+          <h3>Nueva Publicación</h3>
+          <form onsubmit="addPost(event)">
+            <div class="field"><label>Nivel</label>
+              <select id="pTier"><option value="academic">Academic Member</option><option value="close">Close Cyber Member</option></select>
+            </div>
+            <div class="field"><label>Título</label><input type="text" id="pTitle" required /></div>
+            <div class="field"><label>Contenido</label><textarea id="pBody" required></textarea></div>
+            <button type="submit" class="btn-accent" style="width:100%;">Publicar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const dict = {
+      es: {
+        script: "Archivo Digital & Círculo Íntimo",
+        desc: "Neurociencia, espiritualidad, tarot, psicología, arte, estética alternativa y estudios ocultos curados por su fundadora.",
+        cta: "Solicitar Acceso al Círculo",
+        feed: "Publicaciones & Estudios",
+        lAcad: "🔒 Exclusivo Academic & Close Members (+ Maritza AI)",
+        lClose: "🔒 Exclusivo Close Cyber Members (Tarot, Videos & Ocultismo)",
+        open: "▶ Abrir Estudio / Audio",
+        inter: "♡ Me gusta · 💬 Comentar",
+        hi: "Hola, soy Maritza. Estoy aquí para acompañarte en tus estudios sobre tarot, neurociencia, psicología, manifestación, arte o esoterismo. ¿Qué deseas explorar hoy?"
+      },
+      pt: {
+        script: "Arquivo Digital & Círculo Íntimo",
+        desc: "Neurociência, espiritualidade, tarot, psicologia, arte, estética alternativa e estudos ocultos curados pela fundadora.",
+        cta: "Solicitar Acesso ao Círculo",
+        feed: "Publicações & Estudos",
+        lAcad: "🔒 Exclusivo Academic & Close Members (+ Maritza AI)",
+        lClose: "🔒 Exclusivo Close Cyber Members (Tarot, Vídeos & Ocultismo)",
+        open: "▶ Abrir Estudo / Áudio",
+        inter: "♡ Curtir · 💬 Comentar",
+        hi: "Olá, sou a Maritza. Estou aqui para auxiliar você em seus estudos sobre tarot, neurociência, psicologia, manifestação, arte ou esoterismo. O que deseja explorar hoje?"
+      },
+      en: {
+        script: "Digital Archive & Inner Circle",
+        desc: "Neuroscience, spirituality, tarot, psychology, art, alternative aesthetics, and occult studies curated by its founder.",
+        cta: "Request Circle Access",
+        feed: "Publications & Studies",
+        lAcad: "🔒 Exclusive to Academic & Close Members (+ Maritza AI)",
+        lClose: "🔒 Exclusive to Close Cyber Members (Tarot, Videos & Occult)",
+        open: "▶ Open Study / Audio",
+        inter: "♡ Like · 💬 Comment",
+        hi: "Hello, I am Maritza. I am here to guide your studies in tarot, neuroscience, psychology, manifestation, art, and esotericism. What shall we explore today?"
+      }
+    };
+    function go(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('v-' + id).classList.add('active');
+      if (btn) {
+        document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+    function syncRole() {
+      const r = document.getElementById('roleSim').value;
+      const t = dict[document.getElementById('langSel').value];
+      document.getElementById('nStudio').classList.toggle('hidden', r !== 'founder');
+        btn.classList.add('active');
+      }
+    }
+    function syncRole() {
+      const r = document.getElementById('roleSim').value;
+      const t = dict[document.getElementById('langSel').value];
+      document.getElementById('nStudio').classList.toggle('hidden', r !== 'founder');
+Usa el código con precaución.
+document.getElementById('aiLock').classList.toggle('hidden', r !== 'visitor');
+document.getElementById('aiChat').classList.toggle('hidden', r === 'visitor');
+document.querySelectorAll('.slot').forEach(s => {
+const tier = s.getAttribute('data-tier');
+if (r === 'visitor') s.innerHTML = <div class="locked">${tier === 'close' ? t.lClose : t.lAcad}</div>;
+else if (r === 'academic' && tier === 'close') s.innerHTML = <div class="locked">${t.lClose}</div>;
+else s.innerHTML = <button style="margin-bottom:0.6rem;">${t.open}</button><div class="interact">${t.inter}</div>;
+});
+}
+function syncLang() {
+const t = dict[document.getElementById('langSel').value];
+document.getElementById('tScript').innerText = t.script;
+document.getElementById('tDesc').innerText = t.desc;
+document.getElementById('tCta').innerText = t.cta;
+document.getElementById('tFeed').innerText = t.feed;
+document.getElementById('aiHi').innerText = t.hi;
+syncRole();
+}
+function askMaritza(e) {
+e.preventDefault();
+const inp = document.getElementById('aiInput');
+const box = document.getElementById('chatBox');
+box.innerHTML += <div class="msg me">${inp.value}</div>;
+inp.value = '';
+setTimeout(() => {
+const l = document.getElementById('langSel').value;
+const ans = l === 'pt' ? "Sob a lente da psicologia simbólica e da neurociência, esse tema une foco intencional e arquétipos. Quer explorar o lado científico ou esotérico?"
+: l === 'en' ? "Through symbolic psychology and neuroscience, this bridges intentional focus and deep archetypes. Shall we explore the scientific or esoteric angle?"
+: "Desde la psicología simbólica y la neurociencia, este tema une atención intencional y arquetipos profundos. ¿Deseas explorar el enfoque científico o esotérico?";
+box.innerHTML += <div class="msg ai"><strong>Maritza:</strong> ${ans}</div>;
+box.scrollTop = box.scrollHeight;
+}, 450);
+}
+function sendReq(e) {
+e.preventDefault();
+document.getElementById('reqBox').classList.add('hidden');
+document.getElementById('profBox').classList.remove('hidden');
+}
+function saveProf(e) {
+e.preventDefault();
+alert("Perfil guardado en Cyber Occult.");
+go('home', document.getElementById('nHome'));
+}
+function addPost(e) {
+e.preventDefault();
+const tier = document.getElementById('pTier').value;
+const title = document.getElementById('pTitle').value;
+const body = document.getElementById('pBody').value;
+const label = tier === 'close' ? 'Close Cyber Member' : 'Academic Member';
+document.getElementById('feedGrid').innerHTML = <article class="card"><span class="badge">${label}</span><h3>${title}</h3><p>${body}</p><div class="slot" data-tier="${tier}"></div></article> + document.getElementById('feedGrid').innerHTML;
+syncRole();
+e.target.reset();
+go('home', document.getElementById('nHome'));
+}
+syncRole();
